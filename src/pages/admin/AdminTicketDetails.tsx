@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
+import { useParams, useNavigate, useLocation, useSearchParams } from 'react-router-dom';
 import { ArrowLeft, Send, Sparkles, User, Clock, Calendar } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 import { useTickets } from '@/context/TicketContext';
@@ -25,6 +25,8 @@ const AdminTicketDetails: React.FC = () => {
   const { user } = useAuth();
   const { getTicketById, addThread, updateTicket } = useTickets();
   const navigate = useNavigate();
+  const location = useLocation();
+  const [searchParams] = useSearchParams();
   const { toast } = useToast();
 
   const ticket = getTicketById(id || '');
@@ -130,9 +132,19 @@ Innovatechs Support Team`;
   // AI-drafted summary
   const aiSummary = `Client reported an issue regarding "${ticket.title}". The ticket is categorized as ${categoryLabels[ticket.category]} with ${ticket.priority} priority. Initial analysis suggests this requires ${ticket.priority === 'high' ? 'immediate attention' : 'standard processing time'}.`;
 
+  // Handle back navigation with URL state
+  const handleBack = () => {
+    const queryString = searchParams.toString();
+    if (queryString) {
+      navigate(`/admin/tickets?${queryString}`);
+    } else {
+      navigate(-1);
+    }
+  };
+
   return (
     <div className="space-y-6 animate-slide-up">
-      <Button variant="ghost" onClick={() => navigate(-1)} className="gap-2">
+      <Button variant="ghost" onClick={handleBack} className="gap-2">
         <ArrowLeft className="w-4 h-4" />
         Back to Tickets
       </Button>

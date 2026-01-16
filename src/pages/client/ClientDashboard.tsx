@@ -99,7 +99,7 @@ const ClientDashboard: React.FC = () => {
           />
           <TicketsTable 
             tickets={filteredTickets.slice(0, 5)} 
-            basePath="/client/tickets"
+            basePath="/client/my-tickets"
           />
         </div>
 

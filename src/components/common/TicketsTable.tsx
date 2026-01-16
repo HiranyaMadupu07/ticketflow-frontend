@@ -18,13 +18,15 @@ interface TicketsTableProps {
   showAssigned?: boolean;
   showETA?: boolean;
   basePath: string;
+  queryString?: string;
 }
 
 const TicketsTable: React.FC<TicketsTableProps> = ({ 
   tickets, 
   showAssigned = false, 
   showETA = false,
-  basePath 
+  basePath,
+  queryString = ''
 }) => {
   const navigate = useNavigate();
 
@@ -62,7 +64,10 @@ const TicketsTable: React.FC<TicketsTableProps> = ({
               <TableRow
                 key={ticket.id}
                 className="ticket-row cursor-pointer"
-                onClick={() => navigate(`${basePath}/${ticket.id}`)}
+                onClick={() => {
+                  const queryPrefix = queryString ? `?${queryString}` : '';
+                  navigate(`${basePath}/${ticket.id}${queryPrefix}`);
+                }}
               >
                 <TableCell className="font-mono text-sm text-primary font-medium">
                   {ticket.id}

@@ -1,4 +1,5 @@
-import React, { useState, useMemo } from 'react';
+import React, { useMemo } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { useAuth } from '@/context/AuthContext';
 import { useTickets } from '@/context/TicketContext';
 import SearchAndFilter from '@/components/common/SearchAndFilter';
@@ -7,10 +8,12 @@ import TicketsTable from '@/components/common/TicketsTable';
 const MyTickets: React.FC = () => {
   const { user } = useAuth();
   const { tickets } = useTickets();
-  
-  const [searchQuery, setSearchQuery] = useState('');
-  const [priorityFilter, setPriorityFilter] = useState('all');
-  const [statusFilter, setStatusFilter] = useState('all');
+  const [searchParams, setSearchParams] = useSearchParams();
+
+  // Read filters from URL
+  const searchQuery = searchParams.get('search') || '';
+  const priorityFilter = searchParams.get('priority') || 'all';
+  const statusFilter = searchParams.get('status') || 'all';
 
   const clientTickets = useMemo(() => 
     tickets.filter(t => t.clientId === user?.id),
@@ -28,6 +31,36 @@ const MyTickets: React.FC = () => {
     });
   }, [clientTickets, searchQuery, priorityFilter, statusFilter]);
 
+  const handleSearchChange = (value: string) => {
+    const newParams = new URLSearchParams(searchParams);
+    if (value) {
+      newParams.set('search', value);
+    } else {
+      newParams.delete('search');
+    }
+    setSearchParams(newParams);
+  };
+
+  const handlePriorityChange = (value: string) => {
+    const newParams = new URLSearchParams(searchParams);
+    if (value !== 'all') {
+      newParams.set('priority', value);
+    } else {
+      newParams.delete('priority');
+    }
+    setSearchParams(newParams);
+  };
+
+  const handleStatusChange = (value: string) => {
+    const newParams = new URLSearchParams(searchParams);
+    if (value !== 'all') {
+      newParams.set('status', value);
+    } else {
+      newParams.delete('status');
+    }
+    setSearchParams(newParams);
+  };
+
   return (
     <div className="space-y-6 animate-slide-up">
       <div>
@@ -38,13 +71,17 @@ const MyTickets: React.FC = () => {
       <div className="bg-card rounded-xl border border-border p-6 shadow-card">
         <SearchAndFilter
           searchQuery={searchQuery}
-          onSearchChange={setSearchQuery}
+          onSearchChange={handleSearchChange}
           priorityFilter={priorityFilter}
-          onPriorityChange={setPriorityFilter}
+          onPriorityChange={handlePriorityChange}
           statusFilter={statusFilter}
-          onStatusChange={setStatusFilter}
+          onStatusChange={handleStatusChange}
         />
-        <TicketsTable tickets={filteredTickets} basePath="/client/tickets" />
+        <TicketsTable 
+          tickets={filteredTickets} 
+          basePath="/client/my-tickets"
+          queryString={searchParams.toString()}
+        />
       </div>
     </div>
   );

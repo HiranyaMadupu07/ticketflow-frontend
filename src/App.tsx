@@ -45,22 +45,22 @@ const App = () => (
               <Route path="/signup" element={<Signup />} />
               
               {/* Client Routes */}
-              <Route element={<DashboardLayout requiredRole="client" />}>
-                <Route path="/client/dashboard" element={<ClientDashboard />} />
-                <Route path="/client/raise-ticket" element={<RaiseTicket />} />
-                <Route path="/client/my-tickets" element={<MyTickets />} />
-                <Route path="/client/tickets/:id" element={<TicketDetails />} />
-                <Route path="/client/help" element={<HelpFAQs />} />
+              <Route path="/client" element={<DashboardLayout requiredRole="client" />}>
+                <Route path="dashboard" element={<ClientDashboard />} />
+                <Route path="raise-ticket" element={<RaiseTicket />} />
+                <Route path="my-tickets" element={<MyTickets />} />
+                <Route path="my-tickets/:id" element={<TicketDetails />} />
+                <Route path="help" element={<HelpFAQs />} />
               </Route>
 
               {/* Admin Routes */}
-              <Route element={<DashboardLayout requiredRole="admin" />}>
-                <Route path="/admin/dashboard" element={<AdminDashboard />} />
-                <Route path="/admin/tickets" element={<AllTickets />} />
-                <Route path="/admin/tickets/priority" element={<TicketsByPriority />} />
-                <Route path="/admin/tickets/status" element={<TicketsByStatus />} />
-                <Route path="/admin/tickets/:id" element={<AdminTicketDetails />} />
-                <Route path="/admin/reports" element={<Reports />} />
+              <Route path="/admin" element={<DashboardLayout requiredRole="admin" />}>
+                <Route path="dashboard" element={<AdminDashboard />} />
+                <Route path="tickets" element={<AllTickets />} />
+                <Route path="tickets/priority" element={<TicketsByPriority />} />
+                <Route path="tickets/status" element={<TicketsByStatus />} />
+                <Route path="tickets/:id" element={<AdminTicketDetails />} />
+                <Route path="reports" element={<Reports />} />
               </Route>
 
               <Route path="*" element={<NotFound />} />

@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
+import { useParams, useNavigate, useSearchParams } from 'react-router-dom';
 import { ArrowLeft, Send, CheckCircle, Clock, User } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 import { useTickets } from '@/context/TicketContext';
@@ -15,6 +15,7 @@ const TicketDetails: React.FC = () => {
   const { user } = useAuth();
   const { getTicketById, addThread, updateTicket } = useTickets();
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
   const { toast } = useToast();
 
   const [reply, setReply] = useState('');
@@ -74,9 +75,19 @@ const TicketDetails: React.FC = () => {
     others: 'Others',
   };
 
+  // Handle back navigation with URL state
+  const handleBack = () => {
+    const queryString = searchParams.toString();
+    if (queryString) {
+      navigate(`/client/my-tickets?${queryString}`);
+    } else {
+      navigate(-1);
+    }
+  };
+
   return (
     <div className="space-y-6 animate-slide-up">
-      <Button variant="ghost" onClick={() => navigate(-1)} className="gap-2">
+      <Button variant="ghost" onClick={handleBack} className="gap-2">
         <ArrowLeft className="w-4 h-4" />
         Back to Tickets
       </Button>

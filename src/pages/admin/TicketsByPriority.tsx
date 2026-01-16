@@ -1,4 +1,5 @@
 import React, { useMemo } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { useTickets } from '@/context/TicketContext';
 import TicketsTable from '@/components/common/TicketsTable';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -6,6 +7,9 @@ import { AlertTriangle, AlertCircle, Info } from 'lucide-react';
 
 const TicketsByPriority: React.FC = () => {
   const { tickets } = useTickets();
+  const [searchParams, setSearchParams] = useSearchParams();
+
+  const currentTab = searchParams.get('tab') || 'high';
 
   const highPriorityTickets = useMemo(() => 
     tickets.filter(t => t.priority === 'high'),
@@ -22,6 +26,18 @@ const TicketsByPriority: React.FC = () => {
     [tickets]
   );
 
+  const handleTabChange = (tab: string) => {
+    const newParams = new URLSearchParams(searchParams);
+    newParams.set('tab', tab);
+    setSearchParams(newParams);
+  };
+
+  const getQueryString = () => {
+    const params = new URLSearchParams(searchParams);
+    params.delete('tab');
+    return params.toString();
+  };
+
   return (
     <div className="space-y-6 animate-slide-up">
       <div>
@@ -29,7 +45,7 @@ const TicketsByPriority: React.FC = () => {
         <p className="text-muted-foreground">View tickets organized by priority level</p>
       </div>
 
-      <Tabs defaultValue="high" className="w-full">
+      <Tabs value={currentTab} onValueChange={handleTabChange} className="w-full">
         <TabsList className="grid w-full grid-cols-3 mb-6">
           <TabsTrigger value="high" className="gap-2">
             <AlertTriangle className="w-4 h-4" />
@@ -56,6 +72,7 @@ const TicketsByPriority: React.FC = () => {
               showAssigned 
               showETA 
               basePath="/admin/tickets"
+              queryString={getQueryString()}
             />
           </div>
         </TabsContent>
@@ -71,6 +88,7 @@ const TicketsByPriority: React.FC = () => {
               showAssigned 
               showETA 
               basePath="/admin/tickets"
+              queryString={getQueryString()}
             />
           </div>
         </TabsContent>
@@ -86,6 +104,7 @@ const TicketsByPriority: React.FC = () => {
               showAssigned 
               showETA 
               basePath="/admin/tickets"
+              queryString={getQueryString()}
             />
           </div>
         </TabsContent>
