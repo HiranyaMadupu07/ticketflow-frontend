@@ -27,13 +27,13 @@ const RaiseTicket: React.FC = () => {
   const [category, setCategory] = useState<Category>('bug');
   const [priority, setPriority] = useState<Priority>('medium');
   const [description, setDescription] = useState('');
-  const [attachments, setAttachments] = useState<string[]>([]);
+  const [attachments, setAttachments] = useState<File[]>([]);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const handleAttachment = (e: React.ChangeEvent<HTMLInputElement>) => {
     const files = e.target.files;
     if (files) {
-      const newAttachments = Array.from(files).map(file => file.name);
+      const newAttachments = Array.from(files);
       setAttachments(prev => [...prev, ...newAttachments]);
     }
   };
@@ -57,15 +57,19 @@ const RaiseTicket: React.FC = () => {
     setIsSubmitting(true);
 
     try {
-      await addTicket({
-        title,
-        description,
-        priority,
-        category,
-        status: 'open',
-        clientId: user?.id || '',
-        clientName: user?.name || '',
+      const formData = new FormData();
+      formData.append('title', title);
+      formData.append('description', description);
+      formData.append('priority', priority);
+      formData.append('category', category);
+      formData.append('status', 'open');
+
+      // Add attachments
+      attachments.forEach((file) => {
+        formData.append('attachments', file);
       });
+
+      await addTicket(formData);
 
       toast({
         title: 'Success',
@@ -186,7 +190,7 @@ const RaiseTicket: React.FC = () => {
                   key={index}
                   className="flex items-center gap-2 bg-muted px-3 py-1.5 rounded-full text-sm"
                 >
-                  <span className="truncate max-w-[150px]">{file}</span>
+                  <span className="truncate max-w-[150px]">{file.name}</span>
                   <button
                     type="button"
                     onClick={() => removeAttachment(index)}

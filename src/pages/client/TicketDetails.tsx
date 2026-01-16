@@ -105,10 +105,16 @@ const TicketDetails: React.FC = () => {
               <div className="mt-4 pt-4 border-t border-border">
                 <p className="text-sm font-medium text-foreground mb-2">Attachments:</p>
                 <div className="flex flex-wrap gap-2">
-                  {ticket.attachments.map((file, index) => (
-                    <span key={index} className="text-sm bg-muted px-3 py-1 rounded-full">
-                      {file}
-                    </span>
+                  {ticket.attachments.map((attachment: any, index: number) => (
+                    <a
+                      key={index}
+                      href={`${import.meta.env.VITE_API_URL || 'http://localhost:5001'}${attachment.url}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-sm bg-muted px-3 py-1 rounded-full hover:bg-muted/80 transition-colors"
+                    >
+                      {attachment.filename}
+                    </a>
                   ))}
                 </div>
               </div>

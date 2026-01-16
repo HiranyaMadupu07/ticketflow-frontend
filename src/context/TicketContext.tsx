@@ -11,7 +11,7 @@ import { useAuth } from '@/context/AuthContext';
 interface TicketContextType {
   tickets: Ticket[];
   addTicket: (
-    ticket: Omit<Ticket, 'id' | 'threads' | 'createdAt' | 'updatedAt'>
+    ticket: Omit<Ticket, 'id' | 'threads' | 'createdAt' | 'updatedAt'> | FormData
   ) => Promise<void>;
   updateTicket: (id: string, updates: Partial<Ticket>) => void;
   addThread: (
@@ -64,6 +64,7 @@ export const TicketProvider: React.FC<{ children: ReactNode }> = ({
           clientId: String(t.createdBy?._id || t.createdBy || t.clientId),
           clientName: t.createdBy?.name || t.clientName || 'Unknown',
           category: t.category || 'others',
+          attachments: t.attachments || [],
           createdAt: new Date(t.createdAt),
           updatedAt: new Date(t.updatedAt || t.createdAt),
           threads: Array.isArray(t.conversation)
@@ -89,28 +90,42 @@ export const TicketProvider: React.FC<{ children: ReactNode }> = ({
      CREATE TICKET
   ============================ */
   const addTicket = async (
-    ticketData: Omit<Ticket, 'id' | 'threads' | 'createdAt' | 'updatedAt'>
+    ticketData: Omit<Ticket, 'id' | 'threads' | 'createdAt' | 'updatedAt'> | FormData
   ): Promise<void> => {
     try {
       const token = localStorage.getItem('authToken');
-      const headers: any = { 'Content-Type': 'application/json' };
+      const headers: any = {};
       if (token) headers.Authorization = `Bearer ${token}`;
 
-      const res = await fetch(`${API_ROOT}/tickets`, {
-        method: 'POST',
-        headers,
-        body: JSON.stringify({
+      let body: string | FormData;
+      let contentType: string | undefined;
+
+      if (ticketData instanceof FormData) {
+        body = ticketData;
+        // Don't set Content-Type for FormData, let browser set it with boundary
+      } else {
+        body = JSON.stringify({
           title: ticketData.title,
           description: ticketData.description,
           priority: ticketData.priority,
           category: ticketData.category,
           status: ticketData.status,
-        }),
+          attachments: ticketData.attachments,
+        });
+        contentType = 'application/json';
+      }
+
+      if (contentType) headers['Content-Type'] = contentType;
+
+      const res = await fetch(`${API_ROOT}/client/tickets`, {
+        method: 'POST',
+        headers,
+        body,
       });
 
       if (!res.ok) throw new Error('Ticket creation failed');
 
-      const { ticket } = await res.json();
+      const ticket = await res.json();
 
       const normalized: Ticket = {
         ...ticket,
